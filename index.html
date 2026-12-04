@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宝宝喂养看板</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#111;color:#eee;padding:16px;font-size:18px}
+.container{max-width:1200px;margin:0 auto}
+.row{display:block}
+@media(min-width:800px){
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+}
+.card{background:#222;border-radius:16px;padding:20px;margin-bottom:16px}
+h3{margin-bottom:12px;color:#ddd}
+.time-info{font-size:24px;font-weight:bold;margin:8px 0}
+.btn-group{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{padding:14px;border:none;border-radius:10px;font-size:17px;font-weight:bold;color:#fff}
+.btn-feed{background:#246}
+.btn-custom{background:#333}
+.btn-pee{background:#353}
+.btn-poop{background:#633}
+.log-item{padding:4px 0;color:#ccc;font-size:16px}
+.total{color:#8cf;font-weight:bold}
+.countdown{color:#fc8;font-size:22px;font-weight:bold;margin:10px 0}
+.ops{margin:12px 0}
+.ops button{font-size:15px;padding:10px;background:#444}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="row">
+    <!-- 喂奶卡片 -->
+    <div class="card">
+      <h3>🍼 瓶喂</h3>
+      <div>今日总量：<span class="total" id="totalML">0</span> ml</div>
+      <div class="countdown" id="countdown">--</div>
+      <div id="lastFeedShow"></div>
+      <div>最近三条：</div>
+      <div id="feedList"></div>
+      <div class="btn-group">
+        <button class="btn-feed" onclick="addFeed(60)">60 ml</button>
+        <button class="btn-feed" onclick="addFeed(90)">90 ml</button>
+        <button class="btn-feed" onclick="addFeed(120)">120 ml</button>
+        <button class="btn-custom" onclick="customFeed()">自定义</button>
+      </div>
+    </div>
+    <!-- 尿布卡片 -->
+    <div class="card">
+      <h3>🧻 尿布记录</h3>
+      <div id="peeShow"></div>
+      <div id="poopShow"></div>
+      <div class="btn-group">
+        <button class="btn-pee" onclick="addDiaper('小便')">💧 小便</button>
+        <button class="btn-poop" onclick="addDiaper('大便')">💩 大便</button>
+      </div>
+    </div>
+  </div>
+  <div class="ops">
+    <button onclick="exportData()">📤 导出备份</button>
+    <button onclick="clearToday()">🗑️ 清空今日</button>
+  </div>
+</div>
+
+<script>
+const KEY = "babyBoardLog";
+const DEFAULT_INTERVAL = 3 * 60 * 60; // 3小时 秒
+
+function load(){
+  let raw = localStorage.getItem(KEY);
+  try { return raw ? JSON.parse(raw) : []; }catch{return [];}
+}
+function save(arr){
+  localStorage.setItem(KEY, JSON.stringify(arr));
+  render();
+}
+function nowIso(){ return new Date().toISOString(); }
+function formatTime(iso){
+  return new Date(iso).toLocaleString("zh-CN",{hour:"2-digit",minute:"2-digit"});
+}
+function gap(iso){
+  let sec = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  if(sec < 60) return sec + " 秒前";
+  let m = Math.floor(sec / 60);
+  if(m < 60) return m + " 分钟前";
+  let h = Math.floor(m / 60);
+  m = m % 60;
+  return `${h} 小时 ${m} 分前`;
+}
+
+function addFeed(ml){
+  let arr = load();
+  arr.push({t:nowIso(),type:"feed",val:Number(ml)});
+  save(arr);
+}
+function customFeed(){
+  let v = prompt("输入毫升：");
+  let n = Number(v);
+  if(v && n>0) addFeed(n);
+}
+function addDiaper(ty){
+  let arr = load();
+  arr.push({t:nowIso(),type:ty});
+  save(arr);
+}
+function clearToday(){
+  let today = new Date().toDateString();
+  let arr = load().filter(r=>new Date(r.t).toDateString() !== today);
+  save(arr);
+}
+function exportData(){
+  let blob = new Blob([JSON.stringify(load(),null,2)],{type:"application/json"});
+  let a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "baby-record.json";
+  a.click();
+}
+
+function render(){
+  let all = load();
+  let todayStr = new Date().toDateString();
+  let today = all.filter(r=>new Date(r.t).toDateString() === todayStr);
+  let feeds = today.filter(r=>r.type === "feed");
+  let pees = all.filter(r=>r.type === "小便");
+  let poops = all.filter(r=>r.type === "大便");
+
+  let total = feeds.reduce((s,item)=>s + item.val, 0);
+  document.getElementById("totalML").innerText = total;
+
+  // 最近一次喂奶 + 倒计时
+  let lastF = feeds.at(-1);
+  let cdText = "暂无喂奶记录";
+  if(lastF){
+    let next = new Date(lastF.t).getTime() + DEFAULT_INTERVAL * 1000;
+    let diff = next - Date.now();
+    if(diff <= 0) cdText = "✅ 该喂奶了！";
+    else {
+      let h = Math.floor(diff / 3600000);
+      let m = Math.floor((diff % 3600000)/60000);
+      cdText = `下次喂奶倒计时：${h}h ${m}m`;
+    }
+  }
+  document.getElementById("countdown").innerText = cdText;
+  document.getElementById("lastFeedShow").innerText = lastF
+    ? `最近一次：${lastF.val} ml，${formatTime(lastF.t)} ${gap(lastF.t)}`
+    : "";
+  document.getElementById("feedList").innerHTML = feeds.slice(-3).reverse()
+    .map(x=>`<div class="log-item">${formatTime(x.t)} · ${x.val} ml</div>`).join("");
+
+  // 小便、大便
+  let lastPee = pees.at(-1);
+  let lastPoop = poops.at(-1);
+  document.getElementById("peeShow").innerText = lastPee
+    ? `💧 小便：${formatTime(lastPee.t)} ${gap(lastPee.t)}`
+    : "💧 小便：无记录";
+  document.getElementById("poopShow").innerText = lastPoop
+    ? `💩 大便：${formatTime(lastPoop.t)} ${gap(lastPoop.t)}`
+    : "💩 大便：无记录";
+}
+render();
+setInterval(render, 20000);
+</script>
+</body>
+</html>
