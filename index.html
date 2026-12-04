@@ -5,182 +5,209 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>宝宝喂养看板</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:#111;color:#eee;padding:16px;font-size:18px}
-.container{max-width:1000px;margin:0 auto;width:100%}
-.row{width:100%}
-@media(min-width:768px){
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;overflow-x:hidden;background:#111;color:#eee;font-family:system-ui,sans-serif;font-size:18px}
+.container{width:100%;padding:16px;max-width:700px;margin:0 auto}
+.card{width:100%;background:#222;border-radius:16px;padding:18px;margin-bottom:16px}
+h3{margin-bottom:12px;color:#ddd;font-size:20px}
+.total{color:#8cf;font-weight:bold;font-size:20px}
+.countdown{color:#fc8;font-size:22px;font-weight:bold;margin:10px 0}
+.log-item{padding:4px 0;color:#ccc;font-size:16px}
+.btn-row{width:100%;margin-top:14px}
+.btn{
+  display:block;
+  width:100%;
+  padding:16px;
+  margin-bottom:10px;
+  border:none;
+  border-radius:12px;
+  font-size:18px;
+  font-weight:bold;
+  color:#fff;
+  text-align:center;
+  -webkit-appearance:none;
+  appearance:none
 }
-.card{background:#222;border-radius:16px;padding:18px;margin-bottom:16px;width:100%}
-h3{margin-bottom:12px;color:#ddd}
-.time-info{font-size:24px;font-weight:bold;margin:8px 0}
-.btn-group{width:100%;display:-webkit-box;display:-ms-flexbox;display:flex;flex-wrap:wrap;-webkit-flex-wrap:wrap;gap:10px;margin-top:14px}
-button{padding:14px;border:none;border-radius:10px;font-size:17px;font-weight:bold;color:#fff;min-width:80px}
 .btn-feed{background:#246}
 .btn-custom{background:#333}
 .btn-pee{background:#353}
 .btn-poop{background:#633}
-.log-item{padding:4px 0;color:#ccc;font-size:16px}
-.total{color:#8cf;font-weight:bold}
-.countdown{color:#fc8;font-size:22px;font-weight:bold;margin:10px 0}
-.ops{margin-top:16px;width:100%;display:-webkit-box;display:-ms-flexbox;display:flex;flex-wrap:wrap;-webkit-flex-wrap:wrap;gap:10px}
-.ops button{font-size:15px;padding:10px;background:#444}
+.btn-ops{background:#444;font-size:16px;padding:12px}
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="row">
-    <!-- 喂奶卡片 -->
-    <div class="card">
-      <h3>🍼 瓶喂</h3>
-      <div>今日总量：<span class="total" id="totalML">0</span> ml</div>
-      <div class="countdown" id="countdown">--</div>
-      <div id="lastFeedShow"></div>
-      <div>最近三条：</div>
-      <div id="feedList"></div>
-      <div class="btn-group">
-        <button class="btn-feed" onclick="addFeed(60)">60 ml</button>
-        <button class="btn-feed" onclick="addFeed(90)">90 ml</button>
-        <button class="btn-feed" onclick="addFeed(120)">120 ml</button>
-        <button class="btn-custom" onclick="customFeed()">自定义</button>
-      </div>
-    </div>
-    <!-- 尿布卡片 -->
-    <div class="card">
-      <h3>🧻 尿布记录</h3>
-      <div id="peeShow"></div>
-      <div id="poopShow"></div>
-      <div class="btn-group">
-        <button class="btn-pee" onclick="addDiaper('小便')">💧 小便</button>
-        <button class="btn-poop" onclick="addDiaper('大便')">💩 大便</button>
-      </div>
+  <div class="card">
+    <h3>🍼 瓶喂</h3>
+    <div>今日总量：<span class="total" id="totalML">0</span> ml</div>
+    <div class="countdown" id="countdown">--</div>
+    <div id="lastFeedShow"></div>
+    <div style="margin-top:8px">最近三条：</div>
+    <div id="feedList"></div>
+    <div class="btn-row">
+      <button class="btn btn-feed" onclick="addFeed(60)">60 ml</button>
+      <button class="btn btn-feed" onclick="addFeed(90)">90 ml</button>
+      <button class="btn btn-feed" onclick="addFeed(120)">120 ml</button>
+      <button class="btn btn-custom" onclick="customFeed()">自定义毫升</button>
     </div>
   </div>
-  <div class="ops">
-    <button onclick="exportData()">📤 导出备份</button>
-    <button onclick="clearToday()">🗑️ 清空今日</button>
+
+  <div class="card">
+    <h3>🧻 尿布记录</h3>
+    <div id="peeShow" style="margin:6px 0"></div>
+    <div id="poopShow" style="margin:6px 0"></div>
+    <div class="btn-row">
+      <button class="btn btn-pee" onclick="addDiaper('小便')">💧 小便</button>
+      <button class="btn btn-poop" onclick="addDiaper('大便')">💩 大便</button>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-ops" onclick="exportData()">📤 导出备份</button>
+    <button class="btn btn-ops" onclick="clearToday()">🗑️ 清空今日</button>
   </div>
 </div>
 
 <script>
 var KEY = "babyBoardLog";
-var DEFAULT_GAP_MIN = 180;
+var FEED_GAP_MIN = 180;
+
+function pad(n){
+  return n < 10 ? "0" + n : "" + n;
+}
 
 function getTodayKey(){
   var d = new Date();
   return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
 }
 
-function loadLog(){
+function loadAll(){
   var raw = localStorage.getItem(KEY);
   var data = {};
-  try{
-    data = raw ? JSON.parse(raw) : {};
-  }catch(e){data = {};}
-  var today = getTodayKey();
-  if(!data[today]) data[today] = {feed:[],pee:[],poop:[]};
+  try {
+    if(raw) data = JSON.parse(raw);
+  } catch(e) { data = {}; }
+  var tk = getTodayKey();
+  if(!data[tk]) {
+    data[tk] = { feed: [], pee: [], poop: [] };
+  }
   return data;
 }
 
-function saveLog(data){
+function saveAll(data){
   localStorage.setItem(KEY, JSON.stringify(data));
 }
 
 function render(){
-  var data = loadLog();
-  var today = getTodayKey();
-  var day = data[today];
+  var data = loadAll();
+  var tk = getTodayKey();
+  var today = data[tk];
 
+  // 总量
   var total = 0;
-  for(var i=0;i<day.feed.length;i++) total += day.feed[i].ml;
-  document.getElementById("totalML").innerText = total;
-
-  var feedListDom = document.getElementById("feedList");
-  feedListDom.innerHTML = "";
-  var lastThree = day.feed.slice(-3).reverse();
-  for(var j=0;j<lastThree.length;j++){
-    var it = lastThree[j];
-    var div = document.createElement("div");
-    div.className = "log-item";
-    div.innerText = it.time + "｜" + it.ml + " ml";
-    feedListDom.appendChild(div);
+  for(var i=0; i<today.feed.length; i++){
+    total += today.feed[i].ml;
   }
+  document.getElementById("totalML").innerHTML = total;
 
-  var countdownDom = document.getElementById("countdown");
-  var lastFeed = day.feed[day.feed.length - 1];
-  if(lastFeed){
-    var last = new Date(lastFeed.ts);
-    var next = new Date(last.getTime() + DEFAULT_GAP_MIN * 60000);
-    var now = new Date();
-    var diff = next.getTime() - now.getTime();
+  // 最近三条
+  var listHtml = "";
+  var start = Math.max(0, today.feed.length - 3);
+  for(var j = today.feed.length - 1; j >= start; j--){
+    var item = today.feed[j];
+    listHtml += '<div class="log-item">' + item.time + " · " + item.ml + " ml</div>";
+  }
+  document.getElementById("feedList").innerHTML = listHtml;
+
+  // 倒计时
+  var cd = document.getElementById("countdown");
+  var lastShow = document.getElementById("lastFeedShow");
+  if(today.feed.length > 0){
+    var lastItem = today.feed[today.feed.length - 1];
+    var lastTs = lastItem.ts;
+    var nextTs = lastTs + FEED_GAP_MIN * 60 * 1000;
+    var nowTs = new Date().getTime();
+    var diff = nextTs - nowTs;
+
     if(diff <= 0){
-      countdownDom.innerText = "已到喂养间隔";
-    }else{
+      cd.innerHTML = "✅ 已到喂养间隔";
+    } else {
       var m = Math.floor(diff / 60000);
-      var s = Math.floor((diff % 60000)/1000);
-      countdownDom.innerText = "距离建议喂养：" + m + "分" + s + "秒";
+      var s = Math.floor((diff % 60000) / 1000);
+      cd.innerHTML = "下次喂养：" + m + "分" + s + "秒";
     }
-    document.getElementById("lastFeedShow").innerText = "上次：" + lastFeed.time;
-  }else{
-    countdownDom.innerText = "--";
-    document.getElementById("lastFeedShow").innerText = "";
+    lastShow.innerHTML = "上次：" + lastItem.time;
+  } else {
+    cd.innerHTML = "--";
+    lastShow.innerHTML = "";
   }
 
-  document.getElementById("peeShow").innerText = "小便：" + day.pee.length + " 次";
-  document.getElementById("poopShow").innerText = "大便：" + day.poop.length + " 次";
+  // 尿布
+  document.getElementById("peeShow").innerHTML = "💧 小便：" + today.pee.length + " 次";
+  document.getElementById("poopShow").innerHTML = "💩 大便：" + today.poop.length + " 次";
 }
 
 function addFeed(ml){
-  var data = loadLog();
-  var today = getTodayKey();
+  var data = loadAll();
+  var tk = getTodayKey();
   var now = new Date();
-  var timeStr = now.getHours().toString().padStart(2,"0") + ":" + now.getMinutes().toString().padStart(2,"0");
-  data[today].feed.push({ml:ml,time:timeStr,ts:now.getTime()});
-  saveLog(data);
+  var timeStr = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  data[tk].feed.push({
+    ml: ml,
+    time: timeStr,
+    ts: now.getTime()
+  });
+  saveAll(data);
   render();
 }
 
 function customFeed(){
-  var val = prompt("输入毫升数");
-  var num = parseInt(val,10);
-  if(!isNaN(num) && num > 0){
-    addFeed(num);
+  var v = prompt("请输入毫升数");
+  var n = parseInt(v, 10);
+  if(!isNaN(n) && n > 0){
+    addFeed(n);
   }
 }
 
 function addDiaper(type){
-  var data = loadLog();
-  var today = getTodayKey();
+  var data = loadAll();
+  var tk = getTodayKey();
   var now = new Date();
-  var timeStr = now.getHours().toString().padStart(2,"0") + ":" + now.getMinutes().toString().padStart(2,"0");
-  if(type === "小便") data[today].pee.push(timeStr);
-  else data[today].poop.push(timeStr);
-  saveLog(data);
+  var timeStr = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  if(type === "小便"){
+    data[tk].pee.push(timeStr);
+  } else {
+    data[tk].poop.push(timeStr);
+  }
+  saveAll(data);
   render();
 }
 
 function exportData(){
-  var data = loadLog();
-  var blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
+  var data = loadAll();
+  var txt = JSON.stringify(data, null, 2);
+  var blob = new Blob([txt], {type:"application/json"});
   var url = URL.createObjectURL(blob);
   var a = document.createElement("a");
   a.href = url;
-  a.download = "baby-feed-log.json";
+  a.download = "baby-record.json";
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
 
 function clearToday(){
-  if(confirm("确定清空今日全部记录？")){
-    var data = loadLog();
-    var today = getTodayKey();
-    data[today] = {feed:[],pee:[],poop:[]};
-    saveLog(data);
+  if(confirm("确定要清空今日全部记录吗？")){
+    var data = loadAll();
+    var tk = getTodayKey();
+    data[tk] = { feed: [], pee: [], poop: [] };
+    saveAll(data);
     render();
   }
 }
 
+// 初始化
 render();
 setInterval(render, 1000);
 </script>
