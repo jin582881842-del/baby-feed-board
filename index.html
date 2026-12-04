@@ -2,214 +2,521 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>宝宝喂养看板</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;overflow-x:hidden;background:#111;color:#eee;font-family:system-ui,sans-serif;font-size:18px}
-.container{width:100%;padding:16px;max-width:700px;margin:0 auto}
-.card{width:100%;background:#222;border-radius:16px;padding:18px;margin-bottom:16px}
-h3{margin-bottom:12px;color:#ddd;font-size:20px}
-.total{color:#8cf;font-weight:bold;font-size:20px}
-.countdown{color:#fc8;font-size:22px;font-weight:bold;margin:10px 0}
-.log-item{padding:4px 0;color:#ccc;font-size:16px}
-.btn-row{width:100%;margin-top:14px}
-.btn{
-  display:block;
-  width:100%;
-  padding:16px;
-  margin-bottom:10px;
-  border:none;
-  border-radius:12px;
-  font-size:18px;
-  font-weight:bold;
-  color:#fff;
-  text-align:center;
-  -webkit-appearance:none;
-  appearance:none
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{width:100%;overflow-x:hidden;background:#0f1115;color:#e8eaed;
+  font-family:-apple-system,"PingFang SC",Helvetica,Arial,sans-serif;font-size:18px}
+.container{width:100%;max-width:1180px;margin:0 auto;padding:14px}
+
+.col-left{float:left;width:52%}
+.col-right{float:left;width:45%;margin-left:3%}
+.clearfix{clear:both}
+
+.card{width:100%;background:#1b1f27;border-radius:14px;padding:18px;margin-bottom:12px}
+.card h2{font-size:16px;font-weight:600;color:#9aa4b2;margin-bottom:12px}
+.total{color:#5cc8ff;font-size:34px;font-weight:700}
+.unit{font-size:16px;color:#8b94a3}
+.count{font-size:16px;color:#9aa4b2;margin-top:8px}
+.lastfeed{font-size:20px;font-weight:600;color:#c9d1d9;margin-top:10px;line-height:1.5}
+
+.head{width:100%;overflow:hidden}
+.info{float:left;width:50%}
+.timer{float:right;width:48%;text-align:right;padding-top:2px}
+.tnum{font-size:42px;font-weight:700;color:#ffc95c;line-height:1.15;letter-spacing:0}
+.tnum.over{color:#5ce08b;font-size:30px}
+.tlabel{font-size:14px;color:#8b94a3;margin-top:6px;line-height:1.4}
+
+.btn{display:block;width:100%;padding:20px;margin-top:10px;border:0;border-radius:12px;
+  font-size:20px;font-weight:700;color:#fff;background:#2b6cb0;
+  -webkit-appearance:none;appearance:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.btn:active{opacity:.65}
+.btn.o{background:#8a4a2f}
+.btn.d{background:#333a46;font-size:16px;padding:14px}
+
+.grid{width:100%;overflow:hidden;margin-top:12px}
+.grid .btn{
+  float:left;width:31.6%;height:78px;line-height:78px;padding:0;
+  margin:0 2.6% 10px 0;font-size:23px;border-radius:14px;
+  text-align:center;overflow:hidden;white-space:nowrap;
 }
-.btn-feed{background:#246}
-.btn-custom{background:#333}
-.btn-pee{background:#353}
-.btn-poop{background:#633}
-.btn-ops{background:#444;font-size:16px;padding:12px}
+.grid .btn.last{margin-right:0}
+.grid .btn.small{font-size:17px}
+
+.row2{width:100%;overflow:hidden;margin-top:10px}
+.row2 .btn{float:left;width:48.5%;margin-top:0}
+.row2 .btn+.btn{margin-left:3%}
+
+.btn.lock,.btn.lock.d,.btn.lock.o{background:#2f7a4f;color:#d8ffe9}
+.grid .btn.lock{font-size:21px}
+
+.setline{width:100%;overflow:hidden;padding:8px 0;border-bottom:1px solid #262c36}
+.setline:last-child{border-bottom:0}
+.setline .sk{float:left;line-height:46px;color:#9aa4b2;font-size:16px}
+.mini{float:right;width:50px;height:46px;line-height:44px;margin-left:8px;padding:0;border:0;
+  border-radius:10px;background:#333a46;color:#fff;font-size:24px;font-weight:700;text-align:center;
+  -webkit-appearance:none;appearance:none;cursor:pointer}
+.mini:active{opacity:.6}
+.sv{float:right;width:118px;text-align:center;line-height:46px;font-size:18px;font-weight:700;color:#5cc8ff}
+
+.stat{width:100%;overflow:hidden;padding:10px 0;border-bottom:1px solid #262c36}
+.stat:last-child{border-bottom:0}
+.stat .k{float:left;color:#8b94a3;font-size:16px}
+.stat .v{float:right;font-size:18px;font-weight:700;color:#e8eaed}
+.stat .v.blue{color:#5cc8ff}
+.stat .v.green{color:#5ce08b}
+.stat .v.orange{color:#ffc95c}
+
+.ev{font-size:16px;padding:9px 0;color:#c9d1d9;border-bottom:1px solid #262c36;overflow:hidden}
+.ev:last-child{border-bottom:0}
+.ev .t{color:#7b8494;margin-right:10px}
+.ev .d{float:right;color:#9aa4b2}
+.tip{font-size:14px;color:#7b8494;margin-top:10px;line-height:1.6}
+
+@media (max-width:700px){
+  .col-left,.col-right{float:none;width:100%;margin-left:0}
+  .total{font-size:30px}
+  .lastfeed{font-size:18px}
+  .tnum{font-size:34px}
+  .tnum.over{font-size:24px}
+  .grid .btn{height:72px;line-height:72px;font-size:21px}
+}
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="card">
-    <h3>🍼 瓶喂</h3>
-    <div>今日总量：<span class="total" id="totalML">0</span> ml</div>
-    <div class="countdown" id="countdown">--</div>
-    <div id="lastFeedShow"></div>
-    <div style="margin-top:8px">最近三条：</div>
-    <div id="feedList"></div>
-    <div class="btn-row">
-      <button class="btn btn-feed" onclick="addFeed(60)">60 ml</button>
-      <button class="btn btn-feed" onclick="addFeed(90)">90 ml</button>
-      <button class="btn btn-feed" onclick="addFeed(120)">120 ml</button>
-      <button class="btn btn-custom" onclick="customFeed()">自定义毫升</button>
+
+  <div class="col-left">
+
+    <div class="card">
+      <h2>🍼 瓶喂</h2>
+
+      <div class="head">
+        <div class="info">
+          <div>今日总量：<span class="total" id="totalML">0</span><span class="unit"> ml</span></div>
+          <div class="count" id="feedCount"></div>
+          <div class="lastfeed" id="lastFeedShow">今天还没有记录</div>
+        </div>
+        <div class="timer">
+          <div class="tnum" id="cdNum">--:--:--</div>
+          <div class="tlabel" id="cdLabel">下次喂养倒计时</div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <button class="btn" id="b60" data-cls="btn" data-label="60">60</button>
+        <button class="btn" id="b90" data-cls="btn" data-label="90">90</button>
+        <button class="btn last" id="b120" data-cls="btn last" data-label="120">120</button>
+        <button class="btn" id="b150" data-cls="btn" data-label="150">150</button>
+        <button class="btn" id="b180" data-cls="btn" data-label="180">180</button>
+        <button class="btn last d small" id="bCustom" data-cls="btn last d small" data-label="自定义">自定义</button>
+      </div>
     </div>
+
+    <div class="card">
+      <h2>🧻 尿布记录</h2>
+      <div class="count" id="peeShow" style="margin-top:0">💧 小便：0 次</div>
+      <div class="count" id="poopShow">💩 大便：0 次</div>
+      <div class="grid">
+        <button class="btn" id="bPee" data-cls="btn" data-label="💧 小便">💧 小便</button>
+        <button class="btn o" id="bPoop" data-cls="btn o" data-label="💩 大便">💩 大便</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⚙️ 计时设置</h2>
+      <div class="setline">
+        <span class="sk">喂养间隔</span>
+        <button class="mini" id="gapPlus">+</button>
+        <span class="sv" id="gapVal">3 小时</span>
+        <button class="mini" id="gapMinus">−</button>
+      </div>
+      <div class="setline">
+        <span class="sk">按键冷却</span>
+        <button class="mini" id="lockPlus">+</button>
+        <span class="sv" id="lockVal">60 秒</span>
+        <button class="mini" id="lockMinus">−</button>
+      </div>
+      <div class="tip">喂养间隔决定右上角倒计时；按键冷却决定点击后多久解锁。改完立即生效并自动记住。</div>
+    </div>
+
   </div>
 
-  <div class="card">
-    <h3>🧻 尿布记录</h3>
-    <div id="peeShow" style="margin:6px 0"></div>
-    <div id="poopShow" style="margin:6px 0"></div>
-    <div class="btn-row">
-      <button class="btn btn-pee" onclick="addDiaper('小便')">💧 小便</button>
-      <button class="btn btn-poop" onclick="addDiaper('大便')">💩 大便</button>
+  <div class="col-right">
+
+    <div class="card">
+      <h2>📊 今日汇总</h2>
+      <div class="stat"><span class="k">喂养总量</span><span class="v blue" id="sTotal">0 ml</span></div>
+      <div class="stat"><span class="k">喂养次数</span><span class="v" id="sTimes">0 次</span></div>
+      <div class="stat"><span class="k">平均每次</span><span class="v" id="sAvg">0 ml</span></div>
+      <div class="stat"><span class="k">距上次喂养</span><span class="v orange" id="sAgo">--</span></div>
+      <div class="stat"><span class="k">小便次数</span><span class="v" id="sPee">0 次</span></div>
+      <div class="stat"><span class="k">大便次数</span><span class="v" id="sPoop">0 次</span></div>
+      <div class="stat"><span class="k">记录总条数</span><span class="v green" id="sAll">0 条</span></div>
     </div>
+
+    <div class="card">
+      <h2>🕐 最近记录</h2>
+      <div id="evList"></div>
+    </div>
+
+    <div class="row2">
+      <button class="btn d" id="bBackup">📋 备份到备忘录</button>
+      <button class="btn d" id="bClear">🗑 清空今日</button>
+    </div>
+    <div class="tip" id="backupTip">点备份会调起分享面板，选「备忘录」直接存；没有这个选项就自动复制，粘贴进备忘录即可。</div>
+    <div class="tip">记录只存在这台设备的浏览器里，清网站数据会丢失，建议每周备份一次。</div>
+
   </div>
 
-  <div class="btn-row">
-    <button class="btn btn-ops" onclick="exportData()">📤 导出备份</button>
-    <button class="btn btn-ops" onclick="clearToday()">🗑️ 清空今日</button>
-  </div>
+  <div class="clearfix"></div>
+
 </div>
 
 <script>
 var KEY = "babyBoardLog";
-var FEED_GAP_MIN = 180;
+var LOCKKEY = "babyBoardLock";
+var SETKEY = "babyBoardSet";
 
-function pad(n){
-  return n < 10 ? "0" + n : "" + n;
-}
+var GAP_MIN = 30, GAP_MAX = 720, GAP_STEP = 15;
+var LOCK_MIN = 15, LOCK_MAX = 300, LOCK_STEP = 15;
+
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
 
 function getTodayKey(){
   var d = new Date();
-  return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+
+function loadSet(){
+  var s = { gap: 180, lock: 60 };
+  try {
+    var raw = localStorage.getItem(SETKEY);
+    if(raw){
+      var o = JSON.parse(raw);
+      if(o && typeof o.gap === "number" && o.gap > 0) s.gap = o.gap;
+      if(o && typeof o.lock === "number" && o.lock > 0) s.lock = o.lock;
+    }
+  } catch(e){}
+  return s;
+}
+function saveSet(s){
+  try { localStorage.setItem(SETKEY, JSON.stringify(s)); } catch(e){}
+}
+function gapText(m){
+  var h = Math.floor(m / 60);
+  var mm = m % 60;
+  if(h <= 0) return mm + " 分";
+  if(mm === 0) return h + " 小时";
+  return h + " 小时 " + mm + " 分";
 }
 
 function loadAll(){
-  var raw = localStorage.getItem(KEY);
-  var data = {};
-  try {
-    if(raw) data = JSON.parse(raw);
-  } catch(e) { data = {}; }
+  var raw = null;
+  try { raw = localStorage.getItem(KEY); } catch(e){ raw = null; }
+  var data = null;
+  if(raw){ try { data = JSON.parse(raw); } catch(e2){ data = null; } }
+  if(!data || typeof data !== "object"){ data = {}; }
   var tk = getTodayKey();
-  if(!data[tk]) {
-    data[tk] = { feed: [], pee: [], poop: [] };
-  }
+  if(!data[tk]){ data[tk] = { feed: [], pee: [], poop: [] }; }
   return data;
 }
-
 function saveAll(data){
-  localStorage.setItem(KEY, JSON.stringify(data));
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){}
+}
+
+function loadLock(){
+  var l = { feed: 0, diaper: 0 };
+  try {
+    var s = localStorage.getItem(LOCKKEY);
+    if(s){
+      var o = JSON.parse(s);
+      l.feed = o.feed || 0;
+      l.diaper = o.diaper || 0;
+    }
+  } catch(e){}
+  return l;
+}
+function saveLock(l){
+  try { localStorage.setItem(LOCKKEY, JSON.stringify(l)); } catch(e){}
+}
+function remainMs(ts){
+  var r = loadSet().lock * 1000 - (new Date().getTime() - ts);
+  return r > 0 ? r : 0;
+}
+
+function setBtnState(id, locked, sec){
+  var el = document.getElementById(id);
+  if(!el) return;
+  if(locked){
+    el.className = el.getAttribute("data-cls").replace("btn", "btn lock");
+    el.innerHTML = sec + "s";
+  } else {
+    el.className = el.getAttribute("data-cls");
+    el.innerHTML = el.getAttribute("data-label");
+  }
+}
+
+function updateLocks(){
+  var l = loadLock();
+  var fr = remainMs(l.feed);
+  var dr = remainMs(l.diaper);
+  var fSec = Math.ceil(fr / 1000);
+  var dSec = Math.ceil(dr / 1000);
+  var i;
+  var feedIds = ["b60", "b90", "b120", "b150", "b180", "bCustom"];
+  var diaIds = ["bPee", "bPoop"];
+  for(i = 0; i < feedIds.length; i++){ setBtnState(feedIds[i], fr > 0, fSec); }
+  for(i = 0; i < diaIds.length; i++){ setBtnState(diaIds[i], dr > 0, dSec); }
+}
+
+function updateSetUI(){
+  var s = loadSet();
+  document.getElementById("gapVal").innerHTML = gapText(s.gap);
+  document.getElementById("lockVal").innerHTML = s.lock + " 秒";
 }
 
 function render(){
   var data = loadAll();
   var tk = getTodayKey();
   var today = data[tk];
+  var set = loadSet();
+  var i, total = 0;
+  var nowTs = new Date().getTime();
 
-  // 总量
-  var total = 0;
-  for(var i=0; i<today.feed.length; i++){
-    total += today.feed[i].ml;
-  }
-  document.getElementById("totalML").innerHTML = total;
+  for(i = 0; i < today.feed.length; i++){ total += today.feed[i].ml; }
 
-  // 最近三条
-  var listHtml = "";
-  var start = Math.max(0, today.feed.length - 3);
-  for(var j = today.feed.length - 1; j >= start; j--){
-    var item = today.feed[j];
-    listHtml += '<div class="log-item">' + item.time + " · " + item.ml + " ml</div>";
-  }
-  document.getElementById("feedList").innerHTML = listHtml;
+  document.getElementById("totalML").innerHTML = String(total);
+  document.getElementById("feedCount").innerHTML = "共 " + today.feed.length + " 次" +
+    (today.feed.length ? "，平均 " + Math.round(total / today.feed.length) + " ml" : "");
 
-  // 倒计时
-  var cd = document.getElementById("countdown");
+  var cdNum = document.getElementById("cdNum");
+  var cdLabel = document.getElementById("cdLabel");
   var lastShow = document.getElementById("lastFeedShow");
-  if(today.feed.length > 0){
-    var lastItem = today.feed[today.feed.length - 1];
-    var lastTs = lastItem.ts;
-    var nextTs = lastTs + FEED_GAP_MIN * 60 * 1000;
-    var nowTs = new Date().getTime();
-    var diff = nextTs - nowTs;
+  var agoText = "--";
 
-    if(diff <= 0){
-      cd.innerHTML = "✅ 已到喂养间隔";
+  if(today.feed.length > 0){
+    var last = today.feed[today.feed.length - 1];
+    lastShow.innerHTML = "上次喂养：" + last.time + "　" + last.ml + " ml";
+
+    var pm = Math.floor((nowTs - last.ts) / 60000);
+    if(pm < 60){ agoText = pm + " 分钟前"; }
+    else { agoText = Math.floor(pm / 60) + " 小时 " + (pm % 60) + " 分前"; }
+
+    var diff = (last.ts + set.gap * 60000) - nowTs;
+    if(diff > 0){
+      var secAll = Math.floor(diff / 1000);
+      var hh = Math.floor(secAll / 3600);
+      var mm = Math.floor((secAll % 3600) / 60);
+      var ss = secAll % 60;
+      cdNum.className = "tnum";
+      cdNum.innerHTML = pad(hh) + ":" + pad(mm) + ":" + pad(ss);
+      cdLabel.innerHTML = "下次喂养 · 时:分:秒";
     } else {
-      var m = Math.floor(diff / 60000);
-      var s = Math.floor((diff % 60000) / 1000);
-      cd.innerHTML = "下次喂养：" + m + "分" + s + "秒";
+      cdNum.className = "tnum over";
+      cdNum.innerHTML = "已到间隔";
+      cdLabel.innerHTML = "可以喂了";
     }
-    lastShow.innerHTML = "上次：" + lastItem.time;
   } else {
-    cd.innerHTML = "--";
-    lastShow.innerHTML = "";
+    lastShow.innerHTML = "今天还没有记录";
+    cdNum.className = "tnum";
+    cdNum.innerHTML = "--:--:--";
+    cdLabel.innerHTML = "下次喂养倒计时";
   }
 
-  // 尿布
   document.getElementById("peeShow").innerHTML = "💧 小便：" + today.pee.length + " 次";
   document.getElementById("poopShow").innerHTML = "💩 大便：" + today.poop.length + " 次";
+
+  document.getElementById("sTotal").innerHTML = total + " ml";
+  document.getElementById("sTimes").innerHTML = today.feed.length + " 次";
+  document.getElementById("sAvg").innerHTML = (today.feed.length ? Math.round(total / today.feed.length) : 0) + " ml";
+  document.getElementById("sAgo").innerHTML = agoText;
+  document.getElementById("sPee").innerHTML = today.pee.length + " 次";
+  document.getElementById("sPoop").innerHTML = today.poop.length + " 次";
+  document.getElementById("sAll").innerHTML = (today.feed.length + today.pee.length + today.poop.length) + " 条";
+
+  var evs = [];
+  for(i = 0; i < today.feed.length; i++){
+    evs.push({ ts: today.feed[i].ts || 0, time: today.feed[i].time, text: "🍼 喝奶", v: today.feed[i].ml + " ml" });
+  }
+  for(i = 0; i < today.pee.length; i++){
+    evs.push({ ts: diaperTs(today.pee[i]), time: diaperTime(today.pee[i]), text: "💧 小便", v: "" });
+  }
+  for(i = 0; i < today.poop.length; i++){
+    evs.push({ ts: diaperTs(today.poop[i]), time: diaperTime(today.poop[i]), text: "💩 大便", v: "" });
+  }
+  evs.sort(function(a, b){ return b.ts - a.ts; });
+
+  var html = "";
+  var limit = Math.min(evs.length, 14);
+  for(i = 0; i < limit; i++){
+    html += '<div class="ev"><span class="t">' + evs[i].time + '</span>' + evs[i].text +
+            '<span class="d">' + evs[i].v + '</span></div>';
+  }
+  if(!html){ html = '<div class="tip">今天还没有任何记录</div>'; }
+  document.getElementById("evList").innerHTML = html;
+
+  updateSetUI();
+  updateLocks();
+}
+
+function diaperTime(item){
+  if(!item) return "";
+  if(typeof item === "string") return item;
+  return item.time || "";
+}
+function diaperTs(item){
+  if(item && typeof item === "object" && item.ts) return item.ts;
+  return 0;
 }
 
 function addFeed(ml){
+  ml = parseInt(ml, 10);
+  if(!ml || ml <= 0) return;
+  var l = loadLock();
+  if(remainMs(l.feed) > 0) return;
+
+  var now = new Date();
   var data = loadAll();
   var tk = getTodayKey();
-  var now = new Date();
-  var timeStr = pad(now.getHours()) + ":" + pad(now.getMinutes());
-  data[tk].feed.push({
-    ml: ml,
-    time: timeStr,
-    ts: now.getTime()
-  });
+  data[tk].feed.push({ ml: ml, time: pad(now.getHours()) + ":" + pad(now.getMinutes()), ts: now.getTime() });
   saveAll(data);
+
+  l.feed = now.getTime();
+  saveLock(l);
+
+  render();
+}
+
+function addDiaper(kind){
+  var l = loadLock();
+  if(remainMs(l.diaper) > 0) return;
+
+  var now = new Date();
+  var data = loadAll();
+  var tk = getTodayKey();
+  data[tk][kind].push({ time: pad(now.getHours()) + ":" + pad(now.getMinutes()), ts: now.getTime() });
+  saveAll(data);
+
+  l.diaper = now.getTime();
+  saveLock(l);
+
   render();
 }
 
 function customFeed(){
-  var v = prompt("请输入毫升数");
+  if(remainMs(loadLock().feed) > 0) return;
+  var v = prompt("请输入毫升数，例如 100");
   var n = parseInt(v, 10);
-  if(!isNaN(n) && n > 0){
-    addFeed(n);
+  if(!isNaN(n) && n > 0){ addFeed(n); }
+}
+
+function changeGap(delta){
+  var s = loadSet();
+  var v = s.gap + delta;
+  if(v < GAP_MIN) v = GAP_MIN;
+  if(v > GAP_MAX) v = GAP_MAX;
+  s.gap = v;
+  saveSet(s);
+  render();
+}
+function changeLock(delta){
+  var s = loadSet();
+  var v = s.lock + delta;
+  if(v < LOCK_MIN) v = LOCK_MIN;
+  if(v > LOCK_MAX) v = LOCK_MAX;
+  s.lock = v;
+  saveSet(s);
+  render();
+}
+
+function copyText(txt){
+  var ok = false;
+  try {
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt);
+      ok = true;
+    }
+  } catch(e){}
+  if(!ok){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      ok = true;
+    } catch(e2){ ok = false; }
+  }
+  return ok;
+}
+
+function backup(){
+  var txt = JSON.stringify(loadAll(), null, 2);
+  var tip = document.getElementById("backupTip");
+
+  if(navigator.share){
+    try {
+      navigator.share({ title: "宝宝喂养备份 " + getTodayKey(), text: txt });
+      if(tip){ tip.innerHTML = "已打开分享面板，选「备忘录」即可存进去"; }
+      return;
+    } catch(e){}
+  }
+
+  if(copyText(txt)){
+    if(tip){ tip.innerHTML = "✅ 已复制，打开备忘录粘贴即可"; }
+    else { alert("备份已复制，去备忘录粘贴保存"); }
+  } else {
+    prompt("长按全选下面文本复制", txt);
   }
 }
 
-function addDiaper(type){
+function clearToday(){
+  if(!confirm("确定清空今天所有记录？无法撤销")) return;
   var data = loadAll();
   var tk = getTodayKey();
-  var now = new Date();
-  var timeStr = pad(now.getHours()) + ":" + pad(now.getMinutes());
-  if(type === "小便"){
-    data[tk].pee.push(timeStr);
-  } else {
-    data[tk].poop.push(timeStr);
-  }
+  data[tk] = { feed: [], pee: [], poop: [] };
   saveAll(data);
   render();
 }
 
-function exportData(){
-  var data = loadAll();
-  var txt = JSON.stringify(data, null, 2);
-  var blob = new Blob([txt], {type:"application/json"});
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.href = url;
-  a.download = "baby-record.json";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
+document.addEventListener("touchstart", function(){}, false);
 
-function clearToday(){
-  if(confirm("确定要清空今日全部记录吗？")){
-    var data = loadAll();
-    var tk = getTodayKey();
-    data[tk] = { feed: [], pee: [], poop: [] };
-    saveAll(data);
-    render();
+function bind(id, fn){
+  var el = document.getElementById(id);
+  if(!el) return;
+  function fire(e){
+    if(e && e.preventDefault) e.preventDefault();
+    fn();
   }
+  el.addEventListener("touchend", fire, false);
+  el.addEventListener("click", fire, false);
 }
 
-// 初始化
-render();
-setInterval(render, 1000);
+window.onload = function(){
+  bind("b60", function(){ addFeed(60); });
+  bind("b90", function(){ addFeed(90); });
+  bind("b120", function(){ addFeed(120); });
+  bind("b150", function(){ addFeed(150); });
+  bind("b180", function(){ addFeed(180); });
+  bind("bCustom", customFeed);
+  bind("bPee", function(){ addDiaper("pee"); });
+  bind("bPoop", function(){ addDiaper("poop"); });
+  bind("gapMinus", function(){ changeGap(-GAP_STEP); });
+  bind("gapPlus", function(){ changeGap(GAP_STEP); });
+  bind("lockMinus", function(){ changeLock(-LOCK_STEP); });
+  bind("lockPlus", function(){ changeLock(LOCK_STEP); });
+  bind("bBackup", backup);
+  bind("bClear", clearToday);
+  render();
+  setInterval(render, 1000);
+};
 </script>
 </body>
 </html>
